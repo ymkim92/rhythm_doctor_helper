@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>10-beat metronome</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen&family=Inter:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#6c6ae6,#1d1b4d);--panel:light-dark(#b9b3fb,#3a3690);--well:light-dark(#9a8fd6,#2a2770);--bar:light-dark(#6e6a86,#5a5694);--on:light-dark(#2a12c9,#e6e2ff);--ink:light-dark(#17124a,#f2f0ff);--acc:#ff2d8a;--good:light-dark(#1b8a4a,#5fe39a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+.px{font-family:Silkscreen,monospace}
+button,input{font:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.win{max-width:860px;margin:16px auto;padding:0 14px}
+.frame{background:var(--panel);border:6px solid #2b2a3a;border-radius:14px;overflow:hidden;box-shadow:0 0 0 6px color-mix(in srgb,var(--bg) 60%,#fff 40%)}
+.top{display:flex;justify-content:space-between;align-items:center;background:#2a12c9;color:#fff;padding:10px 16px;font-size:18px}
+.body{padding:22px 18px 26px}
+h1{margin:0 0 4px;font-size:clamp(24px,5vw,34px);line-height:1.1}
+.sub{margin:0 0 18px;opacity:.85}
+.well{background:var(--well);border-radius:10px;padding:34px 12px;display:flex;justify-content:center;align-items:flex-end;gap:clamp(10px,3.4vw,34px);height:170px}
+.b{width:clamp(10px,2.6vw,20px);height:110px;background:var(--bar);transition:background .06s,transform .06s;transform-origin:bottom}
+.b.on{background:var(--on);transform:scaleY(1.12)}
+.b.hit{background:var(--good)}
+.b.off{background:var(--acc)}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:18px}
+.bpm{font-size:44px;line-height:1;min-width:3.2ch;text-align:right}
+input[type=range]{flex:1 1 200px;accent-color:#2a12c9;height:44px}
+.btn{min-height:44px;padding:0 18px;border:3px solid #2b2a3a;border-radius:8px;background:#fff;color:#17124a;font-weight:700;cursor:pointer}
+.btn.main{background:#2a12c9;color:#fff}
+.btn:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.msg{margin-top:14px;min-height:3em;font-size:17px}
+.msg b{font-size:22px}
+.tips{margin:22px 0 0;padding-left:1.2em}
+.tips li{margin:4px 0}
+label.ck{display:flex;gap:8px;align-items:center;min-height:44px}
+</style>
+<div class="win">
+ <div class="frame">
+  <div class="top px"><span>RHYTHM PRACTICE</span><span id="clock">--:--</span></div>
+  <div class="body">
+   <h1>10-beat metronome</h1>
+   <p class="sub">Listen to the click and feel the beat, then press the spacebar (or the Tap button) 10 times at a steady pace.</p>
+   <div class="well" id="well" aria-label="10 beat display"></div>
+   <div class="row">
+    <span class="bpm px" id="bpmv">90</span><span>BPM</span>
+    <input type="range" id="bpm" min="40" max="160" value="90" aria-label="Tempo (BPM)">
+   </div>
+   <div class="row">
+    <span>Judgement</span><span class="px" style="font-size:22px;min-width:3.2ch;text-align:right" id="tolv">8%</span>
+    <span style="font-size:14px">Tight</span>
+    <input type="range" id="tol" min="2" max="20" value="8" aria-label="Judgement tolerance (%)">
+    <span style="font-size:14px">Loose</span>
+   </div>
+   <div class="row">
+    <button class="btn main" id="play">▶ Start metronome</button>
+    <button class="btn" id="tapbtn">Tap (spacebar)</button>
+    <button class="btn" id="reset">Reset</button>
+    <label class="ck"><input type="checkbox" id="keep" checked> Keep clicking while I tap</label>
+   </div>
+   <div class="msg" id="msg" aria-live="polite">Start the metronome, feel a few beats, then start tapping.</div>
+   <ul class="tips">
+    <li>After 10 taps, the bar colours show how even each beat was. Green means even, pink means far off.</li>
+    <li>Use the Judgement slider to change how strict it is. The number is how far (in %) a gap between taps can be from the average and still count as green. Start loose, then make it tighter little by little.</li>
+    <li>If you tend to speed up, the result says "sped up". Then try to feel like you wait a little before each press.</li>
+    <li>Press the key lightly. The harder you press, the more uneven your timing gets.</li>
+   </ul>
+  </div>
+ </div>
+</div>
+<script>
+{
+const N=10,$=i=>document.getElementById(i);
+const well=$('well');well.innerHTML=Array.from({length:N},()=>'<div class="b"></div>').join('');
+const bars=[...well.children];
+let ac=null,playing=false,next=0,beat=0,timer=null,taps=[];
+const bpm=()=>+$('bpm').value,iv=()=>60/bpm(),tol=()=>+$('tol').value/100;
+try{const s=localStorage.getItem('rd-tol');if(s)$('tol').value=s}catch(e){}
+$('tolv').textContent=$('tol').value+'%';
+$('tol').oninput=()=>{$('tolv').textContent=$('tol').value+'%';try{localStorage.setItem('rd-tol',$('tol').value)}catch(e){}if(taps.length===N)result()};
+function click(t,acc){const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=acc?1500:1000;g.gain.setValueAtTime(.5,t);g.gain.exponentialRampToValueAtTime(.001,t+.05);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.06)}
+function light(i){if(taps.length)return;bars.forEach((b,k)=>b.classList.toggle('on',k===i))}
+function sched(){while(next<ac.currentTime+.12){const i=beat%N;click(next,i===0);const d=Math.max(0,(next-ac.currentTime)*1000);setTimeout(()=>light(i),d);next+=iv();beat++}}
+function start(){ac=ac||new AudioContext();ac.resume();next=ac.currentTime+.1;beat=0;playing=true;timer=setInterval(sched,25);$('play').textContent='■ Stop'}
+function stop(){playing=false;clearInterval(timer);$('play').textContent='▶ Start metronome';bars.forEach(b=>b.classList.remove('on'))}
+$('play').onclick=()=>playing?stop():start();
+$('bpm').oninput=()=>{$('bpmv').textContent=bpm()};
+function reset(){taps=[];bars.forEach(b=>b.className='b');$('msg').textContent='Try again? Feel a few beats, then start tapping.'}
+$('reset').onclick=reset;
+function tap(){
+ const t=performance.now();if(taps.length>=N)reset();
+ if(!taps.length&&playing&&!$('keep').checked)stop();
+ taps.push(t);bars.forEach(b=>b.classList.remove('on'));bars[taps.length-1].classList.add('on');
+ if(taps.length===N)result();else $('msg').textContent=`${taps.length} / ${N}`;
+}
+function result(){
+ const g=taps.slice(1).map((t,i)=>t-taps[i]),m=g.reduce((a,b)=>a+b)/g.length;
+ const sd=Math.sqrt(g.reduce((a,b)=>a+(b-m)**2,0)/g.length),cv=sd/m*100;
+ bars[0].className='b hit';
+ g.forEach((x,i)=>{bars[i+1].className='b '+(Math.abs(x-m)/m<tol()?'hit':'off')});
+ const h=g.length>>1,a=g.slice(0,h).reduce((p,q)=>p+q)/h,z=g.slice(-h).reduce((p,q)=>p+q)/h;
+ const drift=z<a*.94?' You <b>sped up</b> towards the end.':z>a*1.06?' You <b>slowed down</b> towards the end.':' Your speed stayed steady to the end.';
+ const yours=Math.round(60000/m),T=tol()*100,grade=cv<T/2?'Very even 👍':cv<T?'Not bad':'Quite uneven',hits=g.filter(x=>Math.abs(x-m)/m<tol()).length+1;
+ $('msg').innerHTML=`<b>${grade}</b> · Green ${hits}/${N} · Wobble ${cv.toFixed(1)}% (limit ${T}%) · Your tempo ${yours} BPM (set ${bpm()}).${drift}`;
+}
+$('tapbtn').onclick=tap;
+addEventListener('keydown',e=>{if(e.code==='Space'&&!e.repeat){e.preventDefault();tap()}});
+const ck=()=>{const d=new Date();$('clock').textContent=d.toLocaleTimeString('en-AU',{hour:'2-digit',minute:'2-digit'})};ck();setInterval(ck,10000);
+}
+</script>
+</body>
+</html>
