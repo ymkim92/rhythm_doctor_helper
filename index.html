@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen&family=Inter:wght@400;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#6c6ae6,#1d1b4d);--panel:light-dark(#b9b3fb,#3a3690);--well:light-dark(#9a8fd6,#2a2770);--bar:light-dark(#6e6a86,#5a5694);--on:light-dark(#2a12c9,#e6e2ff);--ink:light-dark(#17124a,#f2f0ff);--acc:#ff2d8a;--good:light-dark(#1b8a4a,#5fe39a)}
+:root{color-scheme:light dark;--bg:light-dark(#6c6ae6,#1d1b4d);--panel:light-dark(#b9b3fb,#3a3690);--well:light-dark(#9a8fd6,#2a2770);--bar:light-dark(#6e6a86,#5a5694);--on:light-dark(#2a12c9,#e6e2ff);--ink:light-dark(#17124a,#f2f0ff);--acc:#ff2d8a;--good:light-dark(#0c5c2e,#5fe39a);--fast:light-dark(#0a35c4,#6cc3ff);--slow:light-dark(#a8004c,#ff7ab5)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
@@ -24,11 +24,23 @@ button,input{font:inherit}
 .body{padding:22px 18px 26px}
 h1{margin:0 0 4px;font-size:clamp(24px,5vw,34px);line-height:1.1}
 .sub{margin:0 0 18px;opacity:.85}
-.well{background:var(--well);border-radius:10px;padding:34px 12px;display:flex;justify-content:center;align-items:flex-end;gap:clamp(10px,3.4vw,34px);height:170px}
+.well{background:var(--well);border-radius:10px;padding:34px 12px;display:flex;justify-content:center;align-items:center;gap:clamp(10px,3.4vw,34px);height:270px}
+.well.done{padding:0}.well.done .b{display:none}
 .b{width:clamp(10px,2.6vw,20px);height:110px;background:var(--bar);transition:background .06s,transform .06s;transform-origin:bottom}
 .b.on{background:var(--on);transform:scaleY(1.12)}
-.b.hit{background:var(--good)}
-.b.off{background:var(--acc)}
+.chart{display:none;position:relative;width:100%;height:100%;font-size:13px}
+.well.done .chart{display:block}
+.plot{position:absolute;left:58px;right:8px;top:30px;bottom:52px}
+.band{position:absolute;left:0;right:0;background:color-mix(in srgb,var(--good) 22%,transparent)}
+.mid{position:absolute;left:0;right:0;top:50%;border-top:2px dashed var(--ink)}
+.side{position:absolute;left:10px;font-weight:700}
+.gap{position:absolute;top:0;bottom:0;width:11.11%}
+.gap i{position:absolute;left:50%;width:min(24px,64%);transform:translateX(-50%);min-height:3px;background:var(--good)}
+.gap.fast i{background:var(--fast)}.gap.slow i{background:var(--slow)}
+.gap span,.gap small{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap}
+.gap span{font-weight:700;line-height:18px}
+.gap small{bottom:-46px;font-size:12px}
+@media (max-width:520px){.chart{font-size:11px}.plot{left:44px;right:4px}.side{left:6px}.gap small{font-size:10px}}
 .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:18px}
 .bpm{font-size:44px;line-height:1;min-width:3.2ch;text-align:right}
 input[type=range]{flex:1 1 200px;accent-color:#2a12c9;height:44px}
@@ -46,7 +58,7 @@ label.ck{display:flex;gap:8px;align-items:center;min-height:44px}
   <div class="top px"><span>RHYTHM PRACTICE</span><span id="clock">--:--</span></div>
   <div class="body">
    <h1>10-beat metronome</h1>
-   <p class="sub">Listen to the click and feel the beat, then press the spacebar (or the Tap button) 10 times at a steady pace.</p>
+   <p class="sub">Listen to the click and feel the beat, then press the spacebar (or the Tap button) 10 times at a steady pace. Then see where you were fast or slow.</p>
    <div class="well" id="well" aria-label="10 beat display"></div>
    <div class="row">
     <span class="bpm px" id="bpmv">90</span><span>BPM</span>
@@ -66,9 +78,9 @@ label.ck{display:flex;gap:8px;align-items:center;min-height:44px}
    </div>
    <div class="msg" id="msg" aria-live="polite">Start the metronome, feel a few beats, then start tapping.</div>
    <ul class="tips">
-    <li>After 10 taps, the bar colours show how even each beat was. Green means even, pink means far off.</li>
+    <li>After 10 taps you see 9 bars, one for each gap between two taps. A bar going up means you were faster than your average; a bar going down means slower. Green means close enough to count as even.</li>
     <li>Use the Judgement slider to change how strict it is. The number is how far (in %) a gap between taps can be from the average and still count as green. Start loose, then make it tighter little by little.</li>
-    <li>If you tend to speed up, the result says "sped up". Then try to feel like you wait a little before each press.</li>
+    <li>If you tend to speed up, the result says "sped up". The bars climb from left to right. Then try to feel like you wait a little before each press.</li>
     <li>Press the key lightly. The harder you press, the more uneven your timing gets.</li>
    </ul>
   </div>
@@ -79,6 +91,7 @@ label.ck{display:flex;gap:8px;align-items:center;min-height:44px}
 const N=10,$=i=>document.getElementById(i);
 const well=$('well');well.innerHTML=Array.from({length:N},()=>'<div class="b"></div>').join('');
 const bars=[...well.children];
+const chart=document.createElement('div');chart.className='chart';well.append(chart);
 let ac=null,playing=false,next=0,beat=0,timer=null,taps=[];
 const bpm=()=>+$('bpm').value,iv=()=>60/bpm(),tol=()=>+$('tol').value/100;
 try{const s=localStorage.getItem('rd-tol');if(s)$('tol').value=s}catch(e){}
@@ -91,7 +104,7 @@ function start(){ac=ac||new AudioContext();ac.resume();next=ac.currentTime+.1;be
 function stop(){playing=false;clearInterval(timer);$('play').textContent='▶ Start metronome';bars.forEach(b=>b.classList.remove('on'))}
 $('play').onclick=()=>playing?stop():start();
 $('bpm').oninput=()=>{$('bpmv').textContent=bpm()};
-function reset(){taps=[];bars.forEach(b=>b.className='b');$('msg').textContent='Try again? Feel a few beats, then start tapping.'}
+function reset(){taps=[];well.classList.remove('done');bars.forEach(b=>b.className='b');$('msg').textContent='Try again? Feel a few beats, then start tapping.'}
 $('reset').onclick=reset;
 function tap(){
  const t=performance.now();if(taps.length>=N)reset();
@@ -99,15 +112,37 @@ function tap(){
  taps.push(t);bars.forEach(b=>b.classList.remove('on'));bars[taps.length-1].classList.add('on');
  if(taps.length===N)result();else $('msg').textContent=`${taps.length} / ${N}`;
 }
+// Each bar is one gap between two taps, compared with the player's own average gap.
+// Up = shorter gap = faster. Down = longer gap = slower.
+function draw(dev,T){
+ const max=Math.min(50,Math.max(20,T*1.25,...dev.map(Math.abs))),pct=d=>Math.min(Math.abs(d),max)/max*50;
+ const cols=dev.map((d,i)=>{
+  const n=Math.round(d),h=pct(d),up=d>=0,edge=up?'bottom':'top',kind=Math.abs(d)<T?'':up?'fast':'slow';
+  return `<div class="gap ${kind}" style="left:${i*100/dev.length}%"><i style="${edge}:50%;height:${h}%"></i><span style="${edge}:calc(${50+h}% + 3px)">${n>0?'+':''}${n||0}%</span><small>${i+1}→${i+2}</small></div>`}).join('');
+ chart.innerHTML=`<span class="side" style="top:28px">Fast ▲</span><span class="side" style="bottom:50px">Slow ▼</span><div class="plot"><div class="band" style="top:${50-pct(T)}%;height:${pct(T)*2}%"></div><div class="mid"></div>${cols}</div>`;
+ chart.setAttribute('role','img');
+ chart.setAttribute('aria-label','Speed of each gap compared with your average: '+dev.map((d,i)=>`${i+1} to ${i+2}, ${Math.abs(Math.round(d))}% ${d>=0?'faster':'slower'}`).join('; '));
+ well.classList.add('done');
+}
+// One mistimed tap makes two opposite bars. Find those taps so we can name them.
+function oddTaps(g,m,dev,T){
+ const out=[];
+ for(let i=0;i<g.length-1;i++){
+  const x=dev[i],y=dev[i+1];
+  if(Math.abs(x)>=T&&Math.abs(y)>=T&&x*y<0&&Math.abs(g[i]+g[i+1]-2*m)/m*100<T){out.push(`Tap ${i+2} was ${x<0?'late':'early'}.`);i++}
+ }
+ return out;
+}
 function result(){
- const g=taps.slice(1).map((t,i)=>t-taps[i]),m=g.reduce((a,b)=>a+b)/g.length;
- const sd=Math.sqrt(g.reduce((a,b)=>a+(b-m)**2,0)/g.length),cv=sd/m*100;
- bars[0].className='b hit';
- g.forEach((x,i)=>{bars[i+1].className='b '+(Math.abs(x-m)/m<tol()?'hit':'off')});
- const h=g.length>>1,a=g.slice(0,h).reduce((p,q)=>p+q)/h,z=g.slice(-h).reduce((p,q)=>p+q)/h;
- const drift=z<a*.94?' You <b>sped up</b> towards the end.':z>a*1.06?' You <b>slowed down</b> towards the end.':' Your speed stayed steady to the end.';
- const yours=Math.round(60000/m),T=tol()*100,grade=cv<T/2?'Very even 👍':cv<T?'Not bad':'Quite uneven',hits=g.filter(x=>Math.abs(x-m)/m<tol()).length+1;
- $('msg').innerHTML=`<b>${grade}</b> · Green ${hits}/${N} · Wobble ${cv.toFixed(1)}% (limit ${T}%) · Your tempo ${yours} BPM (set ${bpm()}).${drift}`;
+ const avg=a=>a.reduce((p,q)=>p+q)/a.length,toBpm=ms=>Math.round(60000/ms);
+ const g=taps.slice(1).map((t,i)=>t-taps[i]),m=avg(g),T=+$('tol').value;
+ const cv=Math.sqrt(avg(g.map(x=>(x-m)**2)))/m*100,dev=g.map(x=>(m-x)/m*100);
+ draw(dev,T);
+ const h=g.length>>1,a=avg(g.slice(0,h)),z=avg(g.slice(-h));
+ const drift=z<a*.94?'You <b>sped up</b>':z>a*1.06?'You <b>slowed down</b>':'Your speed <b>stayed steady</b>';
+ const grade=cv<T/2?'Very even 👍':cv<T?'Not bad':'Quite uneven',even=dev.filter(d=>Math.abs(d)<T).length;
+ const diff=toBpm(m)-bpm(),versus=diff?`${Math.abs(diff)} BPM ${diff>0?'faster':'slower'} than the ${bpm()} BPM you set`:`the same as the ${bpm()} BPM you set`;
+ $('msg').innerHTML=`<b>${grade}</b> · Even gaps ${even}/${g.length} · Wobble ${cv.toFixed(1)}% (limit ${T}%)<br>${drift}: start ${toBpm(a)} BPM → end ${toBpm(z)} BPM. ${oddTaps(g,m,dev,T).join(' ')}<br>Average ${toBpm(m)} BPM, ${versus}.`;
 }
 $('tapbtn').onclick=tap;
 addEventListener('keydown',e=>{if(e.code==='Space'&&!e.repeat){e.preventDefault();tap()}});
