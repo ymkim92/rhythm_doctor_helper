@@ -3,150 +3,94 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>10-beat metronome</title>
+<title>Rhythm practice games</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Silkscreen&family=Inter:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen&family=Jua&family=Inter:wght@400;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#6c6ae6,#1d1b4d);--panel:light-dark(#b9b3fb,#3a3690);--well:light-dark(#9a8fd6,#2a2770);--bar:light-dark(#6e6a86,#5a5694);--on:light-dark(#2a12c9,#e6e2ff);--ink:light-dark(#17124a,#f2f0ff);--acc:#ff2d8a;--good:light-dark(#0c5c2e,#5fe39a);--fast:light-dark(#0a35c4,#6cc3ff);--slow:light-dark(#a8004c,#ff7ab5)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light dark;--bg:light-dark(#6c6ae6,#1d1b4d);--panel:light-dark(#b9b3fb,#3a3690);--ink:light-dark(#17124a,#f2f0ff);--acc:#ff2d8a}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
-.px{font-family:Silkscreen,monospace}
-button,input{font:inherit}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;min-height:100vh}
+.win{max-width:860px;margin:16px auto;padding:0 14px}
+.frame{background:var(--panel);border:6px solid #2b2a3a;border-radius:14px;overflow:hidden;box-shadow:0 0 0 6px color-mix(in srgb,var(--bg) 60%,#fff 40%)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#2a12c9;color:#fff;padding:6px 16px;font:18px Silkscreen,Jua,monospace}
+button{font:16px Jua,Inter,sans-serif;min-height:44px;padding:0 16px;border:0;border-radius:8px;background:#fff;color:#17124a;cursor:pointer}
+.body{padding:22px 18px 26px}
+h1{margin:0 0 16px;font-size:clamp(24px,5vw,34px);line-height:1.15}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}
+.games a{display:block;border:3px solid #2b2a3a;border-radius:12px;overflow:hidden;background:#fff;color:#17124a;text-decoration:none}
+.games a:hover h2{text-decoration:underline}
+a:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.games svg{display:block;width:100%;height:auto;aspect-ratio:16/11}
+.games div{padding:12px 16px 16px}
+h2{margin:0;font-size:22px;line-height:1.25}
+.games p{margin:4px 0 0}
 </style>
 </head>
 <body>
-<style>
-.win{max-width:860px;margin:16px auto;padding:0 14px}
-.frame{background:var(--panel);border:6px solid #2b2a3a;border-radius:14px;overflow:hidden;box-shadow:0 0 0 6px color-mix(in srgb,var(--bg) 60%,#fff 40%)}
-.top{display:flex;justify-content:space-between;align-items:center;background:#2a12c9;color:#fff;padding:10px 16px;font-size:18px}
-.body{padding:22px 18px 26px}
-h1{margin:0 0 4px;font-size:clamp(24px,5vw,34px);line-height:1.1}
-.sub{margin:0 0 18px;opacity:.85}
-.well{background:var(--well);border-radius:10px;padding:34px 12px;display:flex;justify-content:center;align-items:center;gap:clamp(10px,3.4vw,34px);height:270px}
-.well.done{padding:0}.well.done .b{display:none}
-.b{width:clamp(10px,2.6vw,20px);height:110px;background:var(--bar);transition:background .06s,transform .06s;transform-origin:bottom}
-.b.on{background:var(--on);transform:scaleY(1.12)}
-.chart{display:none;position:relative;width:100%;height:100%;font-size:13px}
-.well.done .chart{display:block}
-.plot{position:absolute;left:58px;right:8px;top:30px;bottom:52px}
-.band{position:absolute;left:0;right:0;background:color-mix(in srgb,var(--good) 22%,transparent)}
-.mid{position:absolute;left:0;right:0;top:50%;border-top:2px dashed var(--ink)}
-.side{position:absolute;left:10px;font-weight:700}
-.gap{position:absolute;top:0;bottom:0;width:11.11%}
-.gap i{position:absolute;left:50%;width:min(24px,64%);transform:translateX(-50%);min-height:3px;background:var(--good)}
-.gap.fast i{background:var(--fast)}.gap.slow i{background:var(--slow)}
-.gap span,.gap small{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap}
-.gap span{font-weight:700;line-height:18px}
-.gap small{bottom:-46px;font-size:12px}
-@media (max-width:520px){.chart{font-size:11px}.plot{left:44px;right:4px}.side{left:6px}.gap small{font-size:10px}}
-.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:18px}
-.bpm{font-size:44px;line-height:1;min-width:3.2ch;text-align:right}
-input[type=range]{flex:1 1 200px;accent-color:#2a12c9;height:44px}
-.btn{min-height:44px;padding:0 18px;border:3px solid #2b2a3a;border-radius:8px;background:#fff;color:#17124a;font-weight:700;cursor:pointer}
-.btn.main{background:#2a12c9;color:#fff}
-.btn:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.msg{margin-top:14px;min-height:3em;font-size:17px}
-.msg b{font-size:22px}
-.tips{margin:22px 0 0;padding-left:1.2em}
-.tips li{margin:4px 0}
-label.ck{display:flex;gap:8px;align-items:center;min-height:44px}
-</style>
-<div class="win">
- <div class="frame">
-  <div class="top px"><span>RHYTHM PRACTICE</span><span id="clock">--:--</span></div>
-  <div class="body">
-   <h1>10-beat metronome</h1>
-   <p class="sub">Listen to the click and feel the beat, then press the spacebar (or the Tap button) 10 times at a steady pace. Then see where you were fast or slow.</p>
-   <div class="well" id="well" aria-label="10 beat display"></div>
-   <div class="row">
-    <span class="bpm px" id="bpmv">90</span><span>BPM</span>
-    <input type="range" id="bpm" min="40" max="160" value="90" aria-label="Tempo (BPM)">
-   </div>
-   <div class="row">
-    <span>Judgement</span><span class="px" style="font-size:22px;min-width:3.2ch;text-align:right" id="tolv">8%</span>
-    <span style="font-size:14px">Tight</span>
-    <input type="range" id="tol" min="2" max="20" value="8" aria-label="Judgement tolerance (%)">
-    <span style="font-size:14px">Loose</span>
-   </div>
-   <div class="row">
-    <button class="btn main" id="play">▶ Start metronome</button>
-    <button class="btn" id="tapbtn">Tap (spacebar)</button>
-    <button class="btn" id="reset">Reset</button>
-    <label class="ck"><input type="checkbox" id="keep" checked> Keep clicking while I tap</label>
-   </div>
-   <div class="msg" id="msg" aria-live="polite">Start the metronome, feel a few beats, then start tapping.</div>
-   <ul class="tips">
-    <li>After 10 taps you see 9 bars, one for each gap between two taps. A bar going up means you were faster than your average; a bar going down means slower. Green means close enough to count as even.</li>
-    <li>Use the Judgement slider to change how strict it is. The number is how far (in %) a gap between taps can be from the average and still count as green. Start loose, then make it tighter little by little.</li>
-    <li>If you tend to speed up, the result says "sped up". The bars climb from left to right. Then try to feel like you wait a little before each press.</li>
-    <li>Press the key lightly. The harder you press, the more uneven your timing gets.</li>
-   </ul>
+<div class="win"><div class="frame">
+ <div class="top"><span>RHYTHM PRACTICE</span><button id="lang">한국어</button></div>
+ <div class="body">
+  <h1 data-t="pick">Choose a game</h1>
+  <div class="games">
+   <a href="moon-rabbit.html">
+    <svg viewBox="0 100 480 330" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect y="100" width="480" height="330" fill="#0f3b47"/><circle cx="240" cy="215" r="205" fill="#f8edd3"/>
+<path d="M240 420a205 205 0 0 0 205-205c0-50-18-95-47-130 8 150-60 250-245 316 27 12 56 19 87 19z" fill="#e6d3ab"/>
+<g fill="#eadbb8"><circle cx="330" cy="120" r="26"/><circle cx="290" cy="175" r="11"/><circle cx="85" cy="170" r="18"/><circle cx="375" cy="195" r="13"/></g>
+<path d="M-900 372C-500 340-200 390 0 366s180-4 260 2 160-22 260-2 400 14 860-14v600H-900z" fill="#1c6470"/>
+<path d="M-900 402C-500 380-200 416 0 396s200 8 300 6 160-12 240-4 400 10 840-14v600H-900z" fill="#0b2f39"/>
+<g></g>
+<g>
+ <ellipse cx="92" cy="374" rx="52" ry="7" fill="#0b2f39" opacity=".5"/>
+ <circle cx="45" cy="345" r="13" fill="#fff"/>
+ <path d="M52 372c-8-60 10-98 40-98s50 40 42 98z" fill="#fff"/>
+ <path d="M52 372c-8-60 10-98 40-98-22 26-22 62-8 98z" fill="#d9e2e0"/>
+ <path d="M58 318c20 12 50 12 70 0l6 54H52z" fill="#f2643d"/><path d="M58 318c6 4 13 7 20 8-2 16 0 32 4 46H52z" fill="#cf4b27"/>
+ <g>
+  <path d="M74 215c-22-40-24-88-8-90s26 44 26 86z" fill="#fff"/><path d="M76 204c-13-30-15-62-8-64s14 32 16 62z" fill="#f5b7a4"/>
+  <path d="M100 211c2-42 16-84 32-80s8 52-14 88z" fill="#fff"/><path d="M107 206c4-30 12-60 20-58s3 34-10 62z" fill="#f5b7a4"/>
+  <ellipse cx="97" cy="244" rx="42" ry="38" fill="#fff"/><path d="M55 244c0-21 16-36 36-38-16 18-18 54 2 76-22-1-38-17-38-38z" fill="#d9e2e0"/>
+  <g fill="#173f49"><circle cx="99" cy="240" r="4.5"/><circle cx="126" cy="240" r="4.5"/></g>
+  
+  <ellipse cx="113" cy="249" rx="4" ry="3" fill="#f2643d"/><path d="M107 256q6 5 12 0" fill="none" stroke="#173f49" stroke-width="2.5" stroke-linecap="round"/>
+  <circle cx="90" cy="254" r="7" fill="#f5b7a4" opacity=".7"/>
+ </g>
+</g>
+<g><ellipse cx="212" cy="378" rx="54" ry="7" fill="#0b2f39" opacity=".5"/>
+ <ellipse cx="212" cy="326" rx="33" ry="14" fill="#fff"/>
+ <path d="M166 322h92c0 24-14 34-26 38l12 18h-64l12-18c-12-4-26-14-26-38z" fill="#9a5b36"/>
+ <path d="M166 322h30c0 22 6 34 16 40l-10 16h-22l12-18c-12-4-26-14-26-38z" fill="#7c4527"/><path d="M166 322h92l-1 7h-90z" fill="#bb7a4e"/></g>
+<g></g><g></g>
+<g transform="rotate(-52 122 300)"><rect x="112" y="294" width="112" height="10" rx="5" fill="#bb7a4e"/><rect x="194" y="266" width="36" height="58" rx="8" fill="#9a5b36"/><rect x="194" y="266" width="12" height="58" rx="6" fill="#7c4527"/><circle cx="124" cy="300" r="12" fill="#fff"/></g>
+</svg>
+    <div><h2 data-t="rabbit">Moon Rabbit</h2><p data-t="rabbitInfo">Press once when each rice cake lands in the bowl. Three songs, and a slow mode with no score.</p></div>
+   </a>
+   <a href="metronome.html">
+    <svg viewBox="0 0 480 330" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="480" height="330" fill="#9a8fd6"/><rect x="70" y="150" width="18" height="130" fill="#6e6a86"/><rect x="106" y="150" width="18" height="130" fill="#6e6a86"/><rect x="142" y="150" width="18" height="130" fill="#6e6a86"/><rect x="178" y="132" width="18" height="148" fill="#2a12c9"/><rect x="214" y="150" width="18" height="130" fill="#6e6a86"/><rect x="250" y="150" width="18" height="130" fill="#6e6a86"/><rect x="286" y="150" width="18" height="130" fill="#6e6a86"/><rect x="322" y="150" width="18" height="130" fill="#6e6a86"/><rect x="358" y="150" width="18" height="130" fill="#6e6a86"/><rect x="394" y="150" width="18" height="130" fill="#6e6a86"/></svg>
+    <div><h2 data-t="metro">10-beat metronome</h2><p data-t="metroInfo">Tap 10 times at a steady pace, then see where you were fast or slow.</p></div>
+   </a>
   </div>
  </div>
-</div>
+</div></div>
 <script>
 {
-const N=10,$=i=>document.getElementById(i);
-const well=$('well');well.innerHTML=Array.from({length:N},()=>'<div class="b"></div>').join('');
-const bars=[...well.children];
-const chart=document.createElement('div');chart.className='chart';well.append(chart);
-let ac=null,playing=false,next=0,beat=0,timer=null,taps=[];
-const bpm=()=>+$('bpm').value,iv=()=>60/bpm(),tol=()=>+$('tol').value/100;
-try{const s=localStorage.getItem('rd-tol');if(s)$('tol').value=s}catch(e){}
-$('tolv').textContent=$('tol').value+'%';
-$('tol').oninput=()=>{$('tolv').textContent=$('tol').value+'%';try{localStorage.setItem('rd-tol',$('tol').value)}catch(e){}if(taps.length===N)result()};
-function click(t,acc){const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=acc?1500:1000;g.gain.setValueAtTime(.5,t);g.gain.exponentialRampToValueAtTime(.001,t+.05);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.06)}
-function light(i){if(taps.length)return;bars.forEach((b,k)=>b.classList.toggle('on',k===i))}
-function sched(){while(next<ac.currentTime+.12){const i=beat%N;click(next,i===0);const d=Math.max(0,(next-ac.currentTime)*1000);setTimeout(()=>light(i),d);next+=iv();beat++}}
-function start(){ac=ac||new AudioContext();ac.resume();next=ac.currentTime+.1;beat=0;playing=true;timer=setInterval(sched,25);$('play').textContent='■ Stop'}
-function stop(){playing=false;clearInterval(timer);$('play').textContent='▶ Start metronome';bars.forEach(b=>b.classList.remove('on'))}
-$('play').onclick=()=>playing?stop():start();
-$('bpm').oninput=()=>{$('bpmv').textContent=bpm()};
-function reset(){taps=[];well.classList.remove('done');bars.forEach(b=>b.className='b');$('msg').textContent='Try again? Feel a few beats, then start tapping.'}
-$('reset').onclick=reset;
-function tap(){
- const t=performance.now();if(taps.length>=N)reset();
- if(!taps.length&&playing&&!$('keep').checked)stop();
- taps.push(t);bars.forEach(b=>b.classList.remove('on'));bars[taps.length-1].classList.add('on');
- if(taps.length===N)result();else $('msg').textContent=`${taps.length} / ${N}`;
+// [한국어, English]
+const TXT={
+ doc:['리듬 연습 게임','Rhythm practice games'],
+ pick:['게임을 고르세요','Choose a game'],
+ rabbit:['달토끼 떡방아','Moon Rabbit'],
+ rabbitInfo:['떡이 절구에 떨어지는 순간 한 번 누르세요. 곡 세 개와, 점수 없는 느린 모드가 있어요.','Press once when each rice cake lands in the bowl. Three songs, and a slow mode with no score.'],
+ metro:['10박자 메트로놈','10-beat metronome'],
+ metroInfo:['일정한 빠르기로 10번 누르고, 어디서 빨라지고 느려졌는지 보세요. 화면은 영어로 나와요.','Tap 10 times at a steady pace, then see where you were fast or slow.']};
+const b=document.getElementById('lang');
+let L=/^ko/i.test(navigator.language)?0:1;
+try{const l=localStorage.getItem('rd-lang');if(l)L=l==='ko'?0:1}catch{}
+function words(){
+ document.documentElement.lang=L?'en':'ko';document.title=TXT.doc[L];
+ document.querySelectorAll('[data-t]').forEach(e=>e.textContent=TXT[e.dataset.t][L]);
+ b.textContent=L?'한국어':'English';b.lang=L?'ko':'en';
 }
-// Each bar is one gap between two taps, compared with the player's own average gap.
-// Up = shorter gap = faster. Down = longer gap = slower.
-function draw(dev,T){
- const max=Math.min(50,Math.max(20,T*1.25,...dev.map(Math.abs))),pct=d=>Math.min(Math.abs(d),max)/max*50;
- const cols=dev.map((d,i)=>{
-  const n=Math.round(d),h=pct(d),up=d>=0,edge=up?'bottom':'top',kind=Math.abs(d)<T?'':up?'fast':'slow';
-  return `<div class="gap ${kind}" style="left:${i*100/dev.length}%"><i style="${edge}:50%;height:${h}%"></i><span style="${edge}:calc(${50+h}% + 3px)">${n>0?'+':''}${n||0}%</span><small>${i+1}→${i+2}</small></div>`}).join('');
- chart.innerHTML=`<span class="side" style="top:28px">Fast ▲</span><span class="side" style="bottom:50px">Slow ▼</span><div class="plot"><div class="band" style="top:${50-pct(T)}%;height:${pct(T)*2}%"></div><div class="mid"></div>${cols}</div>`;
- chart.setAttribute('role','img');
- chart.setAttribute('aria-label','Speed of each gap compared with your average: '+dev.map((d,i)=>`${i+1} to ${i+2}, ${Math.abs(Math.round(d))}% ${d>=0?'faster':'slower'}`).join('; '));
- well.classList.add('done');
-}
-// One mistimed tap makes two opposite bars. Find those taps so we can name them.
-function oddTaps(g,m,dev,T){
- const out=[];
- for(let i=0;i<g.length-1;i++){
-  const x=dev[i],y=dev[i+1];
-  if(Math.abs(x)>=T&&Math.abs(y)>=T&&x*y<0&&Math.abs(g[i]+g[i+1]-2*m)/m*100<T){out.push(`Tap ${i+2} was ${x<0?'late':'early'}.`);i++}
- }
- return out;
-}
-function result(){
- const avg=a=>a.reduce((p,q)=>p+q)/a.length,toBpm=ms=>Math.round(60000/ms);
- const g=taps.slice(1).map((t,i)=>t-taps[i]),m=avg(g),T=+$('tol').value;
- const cv=Math.sqrt(avg(g.map(x=>(x-m)**2)))/m*100,dev=g.map(x=>(m-x)/m*100);
- draw(dev,T);
- const h=g.length>>1,a=avg(g.slice(0,h)),z=avg(g.slice(-h));
- const drift=z<a*.94?'You <b>sped up</b>':z>a*1.06?'You <b>slowed down</b>':'Your speed <b>stayed steady</b>';
- const grade=cv<T/2?'Very even 👍':cv<T?'Not bad':'Quite uneven',even=dev.filter(d=>Math.abs(d)<T).length;
- const diff=toBpm(m)-bpm(),versus=diff?`${Math.abs(diff)} BPM ${diff>0?'faster':'slower'} than the ${bpm()} BPM you set`:`the same as the ${bpm()} BPM you set`;
- $('msg').innerHTML=`<b>${grade}</b> · Even gaps ${even}/${g.length} · Wobble ${cv.toFixed(1)}% (limit ${T}%)<br>${drift}: start ${toBpm(a)} BPM → end ${toBpm(z)} BPM. ${oddTaps(g,m,dev,T).join(' ')}<br>Average ${toBpm(m)} BPM, ${versus}.`;
-}
-$('tapbtn').onclick=tap;
-addEventListener('keydown',e=>{if(e.code==='Space'&&!e.repeat){e.preventDefault();tap()}});
-const ck=()=>{const d=new Date();$('clock').textContent=d.toLocaleTimeString('en-AU',{hour:'2-digit',minute:'2-digit'})};ck();setInterval(ck,10000);
+b.onclick=()=>{L=1-L;try{localStorage.setItem('rd-lang',L?'en':'ko')}catch{}words()};
+words();
 }
 </script>
 </body>
