@@ -7,9 +7,9 @@ Small one-button games for practising rhythm. The first page lets you choose a g
 | Game | File | Language |
 | --- | --- | --- |
 | Moon Rabbit (달토끼 떡방아) | `moon-rabbit.html` | English / 한국어 |
-| 10-beat metronome | `metronome.html` | English |
+| 10-beat metronome | `metronome.html` | English / 한국어 |
 
-The language button is on the first page and in Moon Rabbit. Your choice is remembered.
+Every page has a language button. Your choice is remembered.
 
 ## Moon Rabbit
 
