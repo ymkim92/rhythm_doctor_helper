@@ -68,6 +68,22 @@ h2{margin:0;font-size:22px;line-height:1.25}
     <svg viewBox="0 0 480 330" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="480" height="330" fill="#9a8fd6"/><rect x="70" y="150" width="18" height="130" fill="#6e6a86"/><rect x="106" y="150" width="18" height="130" fill="#6e6a86"/><rect x="142" y="150" width="18" height="130" fill="#6e6a86"/><rect x="178" y="132" width="18" height="148" fill="#2a12c9"/><rect x="214" y="150" width="18" height="130" fill="#6e6a86"/><rect x="250" y="150" width="18" height="130" fill="#6e6a86"/><rect x="286" y="150" width="18" height="130" fill="#6e6a86"/><rect x="322" y="150" width="18" height="130" fill="#6e6a86"/><rect x="358" y="150" width="18" height="130" fill="#6e6a86"/><rect x="394" y="150" width="18" height="130" fill="#6e6a86"/></svg>
     <div><h2 data-t="metro">10-beat metronome</h2><p data-t="metroInfo">Tap 10 times at a steady pace, then see where you were fast or slow.</p></div>
    </a>
+   <a href="kungjjak.html">
+    <svg viewBox="0 0 480 330" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><clipPath id="kc"><circle cx="100" cy="92" r="78"/></clipPath><clipPath id="jc"><rect x="26" y="18" width="148" height="148" rx="38"/></clipPath></defs><rect width="480" height="330" fill="#ffc928"/><rect y="236" width="480" height="94" fill="#e8a90c"/>
+<g transform="translate(40 70)"><ellipse cx="100" cy="184" rx="66" ry="9" fill="#2a1236" opacity=".25"/>
+<path d="M66 160v20q-16 0-18 6h32v-26zM134 160v20q16 0 18 6h-32v-26z" fill="#2a1236"/>
+<circle cx="100" cy="92" r="78" fill="#e63e28"/><g clip-path="url(#kc)"><path d="M190 20q-10 120-140 140l60 40 100-60z" fill="#b82817"/><path d="M36 60q14-32 48-38" stroke="#ff9077" stroke-width="9" stroke-linecap="round" fill="none"/></g>
+<circle cx="100" cy="92" r="56" fill="#fff3d0"/><path d="M152 72a56 56 0 0 1-92 60 62 62 0 0 0 92-60z" fill="#f0d49a"/>
+<circle cx="80" cy="84" r="8" fill="#2a1236"/><circle cx="120" cy="84" r="8" fill="#2a1236"/><circle cx="83" cy="81" r="2.6" fill="#fff"/><circle cx="123" cy="81" r="2.6" fill="#fff"/>
+<path d="M84 102h32q-2 20-16 20t-16-20z" fill="#2a1236"/><path d="M92 116q8-7 16 0-8 8-16 0z" fill="#ff8d78"/><circle cx="64" cy="100" r="7" fill="#ffab8f"/><circle cx="136" cy="100" r="7" fill="#ffab8f"/></g>
+<g transform="translate(240 70)"><ellipse cx="100" cy="184" rx="66" ry="9" fill="#2a1236" opacity=".25"/>
+<path d="M66 158v22q-16 0-18 6h32v-28zM134 158v22q16 0 18 6h-32v-28z" fill="#2a1236"/>
+<path d="M28 96Q4 88 8 62M172 96q24-8 20-34" stroke="#154ba8" stroke-width="13" stroke-linecap="round" fill="none"/>
+<rect x="26" y="18" width="148" height="148" rx="38" fill="#1c62d8"/><g clip-path="url(#jc)"><path d="M180 30q-14 110-140 124l60 50 100-60z" fill="#154ba8"/><path d="M42 66q4-30 34-34" stroke="#7fb0ff" stroke-width="9" stroke-linecap="round" fill="none"/></g>
+<rect x="46" y="40" width="108" height="104" rx="26" fill="#e4f1ff"/><path d="M154 74v44q0 26-26 26H66q70 0 88-70z" fill="#b8d4f7"/>
+<path d="M70 86q9-12 18 0M112 86q9-12 18 0" stroke="#2a1236" stroke-width="6" stroke-linecap="round" fill="none"/><path d="M86 104q14 16 28 0" stroke="#2a1236" stroke-width="6" stroke-linecap="round" fill="none"/><circle cx="66" cy="104" r="7" fill="#ff9fb0"/><circle cx="134" cy="104" r="7" fill="#ff9fb0"/></g></svg>
+    <div><h2 data-t="kungjjak">Boom Clap</h2><p data-t="kungjjakInfo">Choose any song file and play it with one or two buttons. The notes are made for you.</p></div>
+   </a>
   </div>
  </div>
 </div></div>
@@ -80,7 +96,9 @@ const TXT={
  rabbit:['달토끼 떡방아','Moon Rabbit'],
  rabbitInfo:['떡이 절구에 떨어지는 순간 한 번 누르세요. 곡 세 개와, 점수 없는 느린 모드가 있어요.','Press once when each rice cake lands in the bowl. Three songs, and a slow mode with no score.'],
  metro:['10박자 메트로놈','10-beat metronome'],
- metroInfo:['일정한 빠르기로 10번 누르고, 어디서 빨라지고 느려졌는지 보세요.','Tap 10 times at a steady pace, then see where you were fast or slow.']};
+ metroInfo:['일정한 빠르기로 10번 누르고, 어디서 빨라지고 느려졌는지 보세요.','Tap 10 times at a steady pace, then see where you were fast or slow.'],
+ kungjjak:['쿵짝','Boom Clap'],
+ kungjjakInfo:['내 노래 파일을 고르면 노트가 자동으로 만들어져요. 버튼 한두 개로 하세요.','Choose any song file and play it with one or two buttons. The notes are made for you.']};
 const b=document.getElementById('lang');
 let L=/^ko/i.test(navigator.language)?0:1;
 try{const l=localStorage.getItem('rd-lang');if(l)L=l==='ko'?0:1}catch{}
