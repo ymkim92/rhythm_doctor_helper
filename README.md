@@ -1,8 +1,8 @@
-# Rhythm Doctor helper
+# Rhythm Games
 
 Small one-button games for practising rhythm. The first page lets you choose a game.
 
-**Play it:** https://ymkim92.github.io/rhythm_doctor_helper/
+**Play it:** https://ymkim92.github.io/rhythm_games/
 
 | Game | File | Language |
 | --- | --- | --- |
