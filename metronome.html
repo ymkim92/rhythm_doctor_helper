@@ -67,12 +67,6 @@ label.ck{display:flex;gap:8px;align-items:center;min-height:44px}
     <input type="range" id="bpm" min="40" max="160" value="90">
    </div>
    <div class="row">
-    <span data-t="judge">Judgement</span><span class="px" style="font-size:22px;min-width:3.2ch;text-align:right" id="tolv">8%</span>
-    <span style="font-size:14px" data-t="tight">Tight</span>
-    <input type="range" id="tol" min="2" max="20" value="8">
-    <span style="font-size:14px" data-t="loose">Loose</span>
-   </div>
-   <div class="row">
     <button class="btn main" id="play">▶ Start metronome</button>
     <button class="btn" id="tapbtn" data-t="tap">Tap (spacebar)</button>
     <button class="btn" id="reset" data-t="reset">Reset</button>
@@ -80,34 +74,31 @@ label.ck{display:flex;gap:8px;align-items:center;min-height:44px}
    </div>
    <div class="msg" id="msg" aria-live="polite">Start the metronome, feel a few beats, then start tapping.</div>
    <ul class="tips">
-    <li data-t="tip1">After 10 taps you see 9 bars, one for each gap between two taps. A bar going up means you were faster than your average; a bar going down means slower. Green means close enough to count as even.</li>
-    <li data-t="tip2">Use the Judgement slider to change how strict it is. The number is how far (in %) a gap between taps can be from the average and still count as green. Start loose, then make it tighter little by little.</li>
-    <li data-t="tip3">If you tend to speed up, the result says "sped up". The bars climb from left to right. Then try to feel like you wait a little before each press.</li>
-    <li data-t="tip4">Press the key lightly. The harder you press, the more uneven your timing gets.</li>
+    <li data-t="tip1">After 10 taps you see 9 bars, one for each gap between two taps. A bar going up means you were faster than your average; a bar going down means slower. Green means even: within 5% of your average.</li>
+    <li data-t="tip2">If you tend to speed up, the result says "sped up". The bars climb from left to right. Then try to feel like you wait a little before each press.</li>
+    <li data-t="tip3">Press the key lightly. The harder you press, the more uneven your timing gets.</li>
    </ul>
   </div>
  </div>
 </div>
 <script>
 {
-const N=10,$=i=>document.getElementById(i);
+// TOL: a gap within this % of the average counts as even (green).
+const N=10,TOL=5,$=i=>document.getElementById(i);
 // Screen text: [한국어, English]
 const TXT={
  back:['‹ 게임','‹ Games'],title:['10박자 메트로놈','10-beat metronome'],
  sub:["메트로놈 소리를 들으며 박자를 느낀 다음, 스페이스바나 누르기 버튼을 일정한 빠르기로 10번 누르세요. 그러면 어디서 빨라지고 느려졌는지 볼 수 있어요.",
   "Listen to the click and feel the beat, then press the spacebar (or the Tap button) 10 times at a steady pace. Then see where you were fast or slow."],
- judge:['판정','Judgement'],tight:['깐깐','Tight'],loose:['넉넉','Loose'],
  play:['▶ 메트로놈 시작','▶ Start metronome'],stop:['■ 멈춤','■ Stop'],tap:['누르기 (스페이스바)','Tap (spacebar)'],reset:['다시 하기','Reset'],
  keep:['누르는 동안에도 소리 내기','Keep clicking while I tap'],
- tip1:["10번 누르면 막대 9개가 나와요. 막대 하나는 두 번 누른 사이의 간격이에요. 위로 올라가면 내 평균보다 빨랐고, 아래로 내려가면 느렸다는 뜻이에요. 초록색은 고르다고 볼 만큼 평균에 가까운 거예요.",
-  "After 10 taps you see 9 bars, one for each gap between two taps. A bar going up means you were faster than your average; a bar going down means slower. Green means close enough to count as even."],
- tip2:["판정 슬라이더로 얼마나 엄격하게 볼지 바꿀 수 있어요. 숫자는 간격이 평균에서 몇 %까지 벗어나도 초록색으로 볼지를 뜻해요. 넉넉하게 시작해서 조금씩 깐깐하게 바꿔 보세요.",
-  "Use the Judgement slider to change how strict it is. The number is how far (in %) a gap between taps can be from the average and still count as green. Start loose, then make it tighter little by little."],
- tip3:["점점 빨라지는 편이면 결과에 \"빨라졌어요\"라고 나오고, 막대가 왼쪽에서 오른쪽으로 갈수록 올라가요. 그럴 때는 누르기 전에 살짝 기다린다는 느낌으로 해 보세요.",
+ tip1:["10번 누르면 막대 9개가 나와요. 막대 하나는 두 번 누른 사이의 간격이에요. 위로 올라가면 내 평균보다 빨랐고, 아래로 내려가면 느렸다는 뜻이에요. 초록색은 평균에서 5% 안에 든 고른 간격이에요.",
+  "After 10 taps you see 9 bars, one for each gap between two taps. A bar going up means you were faster than your average; a bar going down means slower. Green means even: within 5% of your average."],
+ tip2:["점점 빨라지는 편이면 결과에 \"빨라졌어요\"라고 나오고, 막대가 왼쪽에서 오른쪽으로 갈수록 올라가요. 그럴 때는 누르기 전에 살짝 기다린다는 느낌으로 해 보세요.",
   "If you tend to speed up, the result says \"sped up\". The bars climb from left to right. Then try to feel like you wait a little before each press."],
- tip4:["키는 가볍게 누르세요. 세게 누를수록 박자가 흐트러져요.",
+ tip3:["키는 가볍게 누르세요. 세게 누를수록 박자가 흐트러져요.",
   "Press the key lightly. The harder you press, the more uneven your timing gets."],
- wellA:['10박자 표시','10 beat display'],bpmA:['빠르기 (BPM)','Tempo (BPM)'],tolA:['판정 허용 범위 (%)','Judgement tolerance (%)'],
+ wellA:['10박자 표시','10 beat display'],bpmA:['빠르기 (BPM)','Tempo (BPM)'],
  first:['메트로놈을 켜고 몇 박자 느껴 본 다음 누르기 시작하세요.','Start the metronome, feel a few beats, then start tapping.'],
  retry:['다시 해 볼까요? 몇 박자 느껴 본 다음 누르기 시작하세요.','Try again? Feel a few beats, then start tapping.'],
  fast:['빠름 ▲','Fast ▲'],slow:['느림 ▼','Slow ▼'],
@@ -127,10 +118,7 @@ const well=$('well');well.innerHTML=Array.from({length:N},()=>'<div class="b"></
 const bars=[...well.children];
 const chart=document.createElement('div');chart.className='chart';well.append(chart);
 let ac=null,playing=false,next=0,beat=0,timer=null,taps=[],idle='first';
-const bpm=()=>+$('bpm').value,iv=()=>60/bpm(),tol=()=>+$('tol').value/100;
-try{const s=localStorage.getItem('rd-tol');if(s)$('tol').value=s}catch(e){}
-$('tolv').textContent=$('tol').value+'%';
-$('tol').oninput=()=>{$('tolv').textContent=$('tol').value+'%';try{localStorage.setItem('rd-tol',$('tol').value)}catch(e){}if(taps.length===N)result()};
+const bpm=()=>+$('bpm').value,iv=()=>60/bpm();
 function click(t,acc){const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=acc?1500:1000;g.gain.setValueAtTime(.5,t);g.gain.exponentialRampToValueAtTime(.001,t+.05);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.06)}
 function light(i){if(taps.length)return;bars.forEach((b,k)=>b.classList.toggle('on',k===i))}
 function sched(){while(next<ac.currentTime+.12){const i=beat%N;click(next,i===0);const d=Math.max(0,(next-ac.currentTime)*1000);setTimeout(()=>light(i),d);next+=iv();beat++}}
@@ -169,7 +157,7 @@ function oddTaps(g,m,dev,tl){
 }
 function result(){
  const avg=a=>a.reduce((p,q)=>p+q)/a.length,toBpm=ms=>Math.round(60000/ms);
- const g=taps.slice(1).map((t,i)=>t-taps[i]),m=avg(g),tl=+$('tol').value;
+ const g=taps.slice(1).map((t,i)=>t-taps[i]),m=avg(g),tl=TOL;
  const cv=Math.sqrt(avg(g.map(x=>(x-m)**2)))/m*100,dev=g.map(x=>(m-x)/m*100);
  draw(dev,tl);
  const h=g.length>>1,a=avg(g.slice(0,h)),z=avg(g.slice(-h));
@@ -184,7 +172,7 @@ function words(){
  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=T(e.dataset.t));
  $('lang').textContent=L?'한국어':'English';$('lang').lang=L?'ko':'en';
  $('play').textContent=T(playing?'stop':'play');
- well.setAttribute('aria-label',T('wellA'));$('bpm').setAttribute('aria-label',T('bpmA'));$('tol').setAttribute('aria-label',T('tolA'));
+ well.setAttribute('aria-label',T('wellA'));$('bpm').setAttribute('aria-label',T('bpmA'));
  if(taps.length===N)result();else if(!taps.length)$('msg').textContent=T(idle);
 }
 $('lang').onclick=()=>{L=1-L;try{localStorage.setItem('rd-lang',L?'en':'ko')}catch(e){}words()};
